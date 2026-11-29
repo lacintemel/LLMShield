@@ -1,0 +1,2 @@
+# Security
+Run the service on loopback within a trusted user account. Local processes can read and create reports. Model selection is available through the local CLI. Fixed task inputs, a three-request maximum, loopback-only transport, capped generation length and discarded raw answers limit exposure. Remove the local SQLite file to clear history after stopping clients. Report sensitive issues privately to the maintainer before public disclosure.

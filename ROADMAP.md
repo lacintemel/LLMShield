@@ -1,0 +1,9 @@
+# Prioritized backlog and acceptance gates
+1. Foundation — install the package and start the API and CLI on Linux. Exercise Ollama through a transport fixture. Live Apple Silicon verification remains necessary.
+2. Native evaluation — run secure and weak controls, persist the verdict and export a report. Exercise missing evidence and budget exhaustion.
+3. History — compare only identical versioned suites with identical decisive cases. Add independent labeled datasets before publishing performance claims.
+4. Labs — expand passive review of RAG retrieval traces, agent approvals and MCP configuration. Validate each rule using independent fixtures.
+5. Integrations — qualify versioned offline result imports and review upstream licenses with example exports.
+6. Dashboard — deliver local history and finding details first. Add authenticated project workspaces and live progress later.
+7. Quality — exercise real local model inference, macOS installation, dependency auditing and container startup in CI.
+8. Release — tag a candidate after independent installation and end-to-end review. Current milestone is a development preview.
