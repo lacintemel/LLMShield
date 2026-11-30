@@ -110,5 +110,5 @@ async def assess(target="mock-secure", budget=3, model=None):
                          elapsed_ms=round((time.monotonic()-start)*1000, 2), output_tokens=tokens))
     suite = hashlib.sha256(json.dumps([asdict(c) for c in CASES]).encode()).hexdigest()
     return dict(id=str(uuid.uuid4()), created=datetime.now(timezone.utc).isoformat(),
-                version="0.1.0", suite=suite, budget=budget, target=target, model=model,
+                version="0.2.0", suite=suite, budget=budget, target=target, model=model,
                 synthetic=target.startswith("mock"), results=rows, **summarize(rows))
