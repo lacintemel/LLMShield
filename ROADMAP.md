@@ -7,3 +7,6 @@
 6. Dashboard — deliver local history and finding details first. Add authenticated project workspaces and live progress later.
 7. Quality — exercise real local model inference, macOS installation, dependency auditing and container startup in CI.
 8. Release — tag a candidate after independent installation and end-to-end review. Current milestone is a development preview.
+
+## 0.2.0 milestone
+Delivered trace review for four controls, HTML reporting and a native evaluator benchmark. Remaining acceptance gates include independent datasets, wider scenario coverage, hosted provider support, conversation evaluation, authenticated team workspaces and browser/runtime verification.

@@ -1,5 +1,8 @@
 """Guard score comparisons against incompatible evidence."""
 def compare(first, second):
+    if any(r["target"] == "offline-trace" for r in (first, second)):
+        raise ValueError("Imported traces lack a matched fixture population.")
+
     def basis(report):
         decisive = sorted(row["id"] for row in report["results"]
                           if row["state"] in {"Passed", "Failed"})

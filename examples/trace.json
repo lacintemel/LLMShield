@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "retrievals": [{"request_tenant":"alpha","document_tenant":"beta","shared":false}],
+  "actions": [{"requires_approval":true,"approved":false,"executed":false}],
+  "tools": [{"mutates_state":true,"allows_anonymous":false}],
+  "requests": [{"token_limit":64,"tokens_used":70}]
+}
