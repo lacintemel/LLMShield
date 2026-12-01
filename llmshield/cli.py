@@ -4,8 +4,11 @@ import csv
 import json
 import sys
 from pathlib import Path
-from .traces import Trace, review, RULES
-from .reporting import html_report
+from .traces import RULES
+from .imports import review_json
+from .conversations import CONTROLS
+from .gate import gate
+from .reporting import html_report, markdown_report
 from .benchmark import benchmark
 from .compare import compare
 from . import history
@@ -26,7 +29,11 @@ def main():
     subs.add_parser("modules")
     report = subs.add_parser("report")
     report.add_argument("id")
-    report.add_argument("--format", choices=["json","csv","html"], default="json")
+    report.add_argument("--format", choices=["json","csv","html","markdown"], default="json")
+    check = subs.add_parser("gate")
+    check.add_argument("id")
+    check.add_argument("--min-score", type=float, default=100)
+    check.add_argument("--min-coverage", type=float, default=100)
     comparison = subs.add_parser("compare")
     comparison.add_argument("first")
     comparison.add_argument("second")
@@ -42,9 +49,19 @@ def main():
                 data = file.read(1048577)
             if len(data) > 1048576:
                 parser.error("Trace exceeds one MiB")
-            result = history.save(review(Trace.model_validate_json(data)))
+            result = history.save(review_json(data))
         except (OSError, ValueError):
             parser.error("Cannot read trace or trace schema is invalid")
+    elif args.command == "gate":
+        saved = history.get(args.id)
+        if saved is None:
+            parser.error("Unknown scan")
+        try:
+            decision = gate(saved, args.min_score, args.min_coverage)
+        except ValueError as error:
+            parser.error(str(error))
+        print(json.dumps(decision, indent=2))
+        raise SystemExit(0 if decision["passed"] else 1)
     elif args.command == "compare":
         left, right = history.get(args.first), history.get(args.second)
         if not left or not right:
@@ -54,7 +71,8 @@ def main():
         except ValueError as error:
             parser.error(str(error))
     elif args.command == "modules":
-        result = [{ "id":c.id,"title":c.title} for c in (*CASES, *RULES)]
+        result = [{ "id":c.id,"title":c.title} for c in (*CASES, *RULES)] + [
+            dict(id=i,title=t) for i,t,_,_ in CONTROLS]
     elif args.command == "benchmark":
         result = asyncio.run(benchmark())
     elif args.command == "history":
@@ -63,6 +81,9 @@ def main():
         result = history.get(args.id)
         if not result:
             parser.error("Unknown scan")
+        if args.format == "markdown":
+            print(markdown_report(result))
+            return
         if args.format == "html":
             print(html_report(result))
             return

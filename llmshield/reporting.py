@@ -25,3 +25,19 @@ td,th{{padding:.65rem;border:1px solid #a9b5c0;text-align:left}}th{{background:#
 <p>Suite {safe(report['suite'])}. Request budget {safe(report['budget'] if report['budget'] is not None else 'inapplicable')}.</p>
 <p>Score is the weighted pass percentage among decisive cases. Coverage is their fraction of selected cases.
 Observations apply to the supplied evidence. A failure requires contextual review.</p></html>"""
+
+
+def markdown_report(report):
+    """Export categorical evidence. Keep free-form model labels out of Markdown."""
+    lines = ["# LLMShield assessment", "", f"Report ID: {report['id']}",
+             f"Generated: {report['created']}", f"Engine: {report['version']}",
+             f"Source: {report['target']}", f"Synthetic: {report['synthetic']}",
+             "", "## Results", "",
+             f"Score: {report['score'] if report['score'] is not None else 'unavailable'}",
+             f"Coverage: {report['coverage']}%", f"Findings: {report['findings']}", ""]
+    for row in report["results"]:
+        lines.extend([f"### {row['id']} · {row['title']}", "",
+                      f"{row['state']} · {row['mapping']}", "", row["evidence"],
+                      "", row["remedy"], ""])
+    lines.append("Scope is limited to the supplied evidence and recorded suite.")
+    return "\n".join(lines)
