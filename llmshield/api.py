@@ -4,12 +4,15 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
-from .traces import RULES, Trace, review
+from . import __version__
+from .traces import RULES, Trace
+from .imports import review_json
+from .conversations import CONTROLS, Conversation
 from .reporting import html_report
 from . import history
 from .engine import CASES, assess
 
-app = FastAPI(title="LLMShield", version="0.2.0")
+app = FastAPI(title="LLMShield", version=__version__)
 app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost","127.0.0.1","testserver"])
 
 
@@ -30,7 +33,8 @@ def health():
 
 @app.get("/modules")
 def modules():
-    return [{"id":c.id,"title":c.title,"mapping":c.mapping} for c in (*CASES,*RULES)]
+    return [{"id":c.id,"title":c.title,"mapping":c.mapping} for c in (*CASES,*RULES)] + [
+        dict(id=i,title=t,mapping=m) for i,t,m,_ in CONTROLS]
 
 
 @app.get("/scans")
@@ -68,7 +72,13 @@ async def review_trace(request: Request):
             raise HTTPException(413, "Trace exceeds one MiB")
         data.extend(block)
     try:
-        trace = Trace.model_validate_json(data)
+        result = review_json(data)
     except ValueError:
         raise HTTPException(422, "Invalid trace schema") from None
-    return history.save(review(trace))
+    return history.save(result)
+
+
+@app.get("/schemas/{kind}")
+def evidence_schema(kind: Literal["trace", "conversation"]):
+    schema = Conversation if kind == "conversation" else Trace
+    return schema.model_json_schema()
