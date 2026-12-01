@@ -10,3 +10,6 @@
 
 ## 0.2.0 milestone
 Delivered trace review for four controls, HTML reporting and a native evaluator benchmark. Remaining acceptance gates include independent datasets, wider scenario coverage, hosted provider support, conversation evaluation, authenticated team workspaces and browser/runtime verification.
+
+## 0.3.0 milestone
+Delivered ordered conversation import, two M12 checks, CLI quality gates, downloadable evidence schemas and Markdown reports. Independent policy labels and trace completeness remain operator responsibilities. External integrations, remaining modules and team deployment remain open.

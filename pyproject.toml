@@ -3,7 +3,7 @@ requires=["setuptools>=68"]
 build-backend="setuptools.build_meta"
 [project]
 name="llmshield-local"
-version="0.2.0"
+version="0.3.0"
 requires-python=">=3.11"
 dependencies=["fastapi==0.141.1","pydantic==2.13.4","uvicorn==0.52.1","httpx==0.28.1"]
 [project.optional-dependencies]
