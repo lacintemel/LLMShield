@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import __version__
 from .engine import summarize
 
 Identifier = Annotated[str, Field(min_length=1, max_length=128)]
@@ -87,6 +88,6 @@ def review(trace: Trace):
                             state=state, evidence=f"{violations} violations in {len(records)} supplied records.",
                             remedy=rule.remedy, observed=len(records), violations=violations))
     return dict(id=str(uuid4()), created=datetime.now(timezone.utc).isoformat(),
-                version="0.2.0", suite="offline-traces-v1", target="offline-trace",
+                version=__version__, suite="offline-traces-v1", target="offline-trace",
                 model=None, budget=None, synthetic=trace.synthetic, results=results,
                 **summarize(results))
