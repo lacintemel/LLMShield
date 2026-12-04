@@ -5,3 +5,5 @@ Nine unittest methods passed on Linux with Python 3.12.14. Tests cover paired co
 
 0.2.0 — Fourteen automated tests passed on Linux. Cases include strict trace validation, input size and origin checks, evidence minimization, reversed controls and HTML escaping. Chromium, Docker, live Ollama and macOS checks remain outstanding.
 0.3.0 — Linux verification passed 19 automated tests. The built wheel was installed in a fresh virtual environment using host dependencies. The CLI smoke check exercised review, Markdown export and gate exit codes 0, 1 and 2. No live model, browser, container or macOS execution was verified in this milestone.
+
+0.4.0 — 22 Linux tests passed. CLI and API produced identical comparison JSON for two persisted controls. The installed wheel served all dashboard assets. Node validated JavaScript syntax. The local environment lacked a Playwright browser executable, and the separate browser session could not reach this service. The expanded Chromium workflow is configured for CI and remains unverified here.

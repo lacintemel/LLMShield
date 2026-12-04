@@ -13,3 +13,6 @@ Delivered trace review for four controls, HTML reporting and a native evaluator 
 
 ## 0.3.0 milestone
 Delivered ordered conversation import, two M12 checks, CLI quality gates, downloadable evidence schemas and Markdown reports. Independent policy labels and trace completeness remain operator responsibilities. External integrations, remaining modules and team deployment remain open.
+
+## 0.4.0 milestone
+Delivered evidence search, severity and verdict filters, a model comparison view and API with shared CLI behavior. The Linux CI definition now exercises dashboard filtering and comparison through Playwright.
