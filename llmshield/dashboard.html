@@ -1,14 +1,28 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LLMShield · Assessments</title>
-<style>*{box-sizing:border-box}body{background:#0d1420;color:#edf2fa;font:16px Inter,system-ui,sans-serif;margin:0}main{max-width:1060px;margin:auto;padding:5vh 5vw}header{color:#9bb8ee;border-bottom:1px solid #344155;padding-bottom:18px;letter-spacing:.08em}h1{font-size:clamp(32px,6vw,58px);letter-spacing:-.055em;margin-bottom:12px}p,small{color:#b6c3d5}button,select{background:#192638;color:inherit;border:1px solid #455673;border-radius:7px;padding:10px;margin:3px;cursor:pointer}#run{background:#a4c6ff;color:#102039;font-weight:700}.metrics{display:flex;gap:12px;flex-wrap:wrap;margin:28px 0}.metrics div,article{background:#172130;border:1px solid #304053;border-radius:10px;padding:18px}.metrics div{flex:1}.metrics b{display:block;font-size:32px}article{margin:10px 0}article strong{color:#a5c7ff}article p{margin:7px 0}button:focus-visible,select:focus-visible{outline:3px solid #afa3ff}</style>
-<main><header>◈ &nbsp; LLMShield</header><h1>Assessment workspace</h1><p>Run a synthetic control and inspect the evidence for each decision.</p><label>Control <select id="target"><option>mock-secure</option><option>mock-weak</option></select></label><button id="run">Run assessment</button><p id="status" role="status"></p><section class="metrics" id="metrics"></section><a id="export" hidden style="color:#a4c6ff">Open printable report</a><h2>Evidence</h2><section id="rows"></section><h2>Offline trace review</h2><label>Application trace or conversation (JSON) <input type="file" id="trace" accept=".json"></label><button id="review">Review trace</button><h2>Recent assessments</h2><section id="history"></section></main>
-<script>
-const el=id=>document.getElementById(id);
-function add(parent,tag,value){const node=document.createElement(tag);node.textContent=value;parent.append(node);return node}
-function show(r){el('export').href='/scans/'+encodeURIComponent(r.id)+'/report';el('export').hidden=false;el('metrics').replaceChildren();el('rows').replaceChildren();el('status').textContent=r.target+(r.synthetic?' · Synthetic':'')+' · '+new Date(r.created).toLocaleString();
-for(const [k,v] of Object.entries({'Observed score':r.score??'—','Decisive coverage':r.coverage+'%','Findings':r.findings})){const box=add(el('metrics'),'div',k);add(box,'b',v)}
-for(const item of r.results){const card=add(el('rows'),'article','');add(card,'small',item.id+' · '+item.mapping);add(card,'h3',item.title);add(card,'strong',item.state);add(card,'p',item.evidence);if(item.state==='Failed')add(card,'p',item.remedy)}}
-async function refresh(){const res=await fetch('/scans');if(!res.ok)throw Error();const runs=await res.json();el('history').replaceChildren();if(runs.length)show(runs[0]);else el('status').textContent='No assessments yet.';for(const r of runs){add(el('history'),'button',r.target+' · '+new Date(r.created).toLocaleString()).onclick=()=>show(r)}}
-el('run').onclick=async()=>{el('run').disabled=true;try{const res=await fetch('/scans',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({target:el('target').value})});if(!res.ok)throw Error();await refresh()}catch{el('status').textContent='Assessment failed. Check the local API.'}finally{el('run').disabled=false}};refresh().catch(()=>el('status').textContent='History unavailable.');
-el('review').onclick=async()=>{const file=el('trace').files[0];if(!file||file.size>1048576){el('status').textContent='Select a JSON trace up to one MiB.';return}
-el('review').disabled=true;try{const res=await fetch('/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:file});if(!res.ok)throw Error();await refresh()}catch{el('status').textContent='Review failed. Check the trace schema and local API.'}finally{el('review').disabled=false}};
-</script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLMShield · Assessments</title><link rel="stylesheet" href="/assets/dashboard.css">
+<script defer src="/assets/dashboard.js"></script>
+</head><body><main>
+<header>◈ &nbsp; LLMShield</header>
+<h1>Assessment workspace</h1>
+<section aria-label="Run assessment"><label>Control <select id="target"><option>mock-secure</option><option>mock-weak</option></select></label>
+<button id="run">Run assessment</button></section>
+<p id="status" role="status">Loading history…</p>
+<section class="metrics" id="metrics" aria-label="Assessment metrics"></section>
+<a id="export" hidden>Open printable report</a>
+<h2>Evidence</h2>
+<div class="toolbar">
+<label>Decision <select id="decision"><option value="">All decisions</option><option>Failed</option><option>Passed</option><option>Inconclusive</option><option>Skipped</option><option>Error</option></select></label>
+<label>Severity <select id="severity"><option value="">All severities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option><option>Informational</option></select></label>
+<label>Search controls <input id="search" type="search" placeholder="Name, ID or OWASP mapping"></label></div>
+<p id="count" role="status"></p><section id="rows"></section>
+<h2>Compare assessments</h2>
+<div class="toolbar"><label>Baseline <select id="baseline"></select></label>
+<label>Candidate <select id="candidate"></select></label><button id="compare" disabled>Compare</button></div>
+<p id="comparison" role="status"></p><div id="changes"></div>
+<h2>Offline trace review</h2><label>Application trace or conversation (JSON)
+<input type="file" id="trace" accept=".json"></label><button id="review">Review trace</button>
+<h2>Recent assessments</h2><section id="history"></section>
+</main></body></html>

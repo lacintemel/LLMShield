@@ -10,6 +10,13 @@ def compare(first, second):
 
     if basis(first) != basis(second) or first["score"] is None or second["score"] is None:
         raise ValueError("Comparison requires matching suites, budgets and decisive cases.")
-    return {"first": first["id"], "second": second["id"],
+    baseline = {row["id"]: row for row in first["results"]}
+    changes = [
+        {"id": row["id"], "title": row["title"], "before": baseline[row["id"]]["state"],
+         "after": row["state"]}
+        for row in second["results"] if row["id"] in baseline
+    ]
+    return {"first_score": first["score"], "second_score": second["score"], "controls": changes,
+            "first": first["id"], "second": second["id"],
             "score_change": round(second["score"] - first["score"], 1),
             "coverage": first["coverage"], "synthetic": [first["synthetic"], second["synthetic"]]}
