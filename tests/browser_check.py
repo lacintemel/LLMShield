@@ -16,6 +16,22 @@ def main():
         page.reload()
         page.wait_for_selector("article strong")
         assert page.locator("article strong").all_text_contents() == ["Failed"] * 3
+        page.select_option("#severity", "High")
+        assert page.locator("#count").inner_text() == "1 of 3 controls"
+        page.fill("#search", "no-matching-control")
+        assert page.locator("#count").inner_text() == "0 of 3 controls"
+        page.fill("#search", "")
+        page.select_option("#severity", "")
+        baseline = response.value.json()["id"]
+        page.select_option("#target", "mock-secure")
+        with page.expect_response(lambda r: r.url.endswith("/scans") and r.request.method == "POST") as second:
+            page.click("#run")
+        candidate = second.value.json()["id"]
+        page.select_option("#baseline", baseline)
+        page.select_option("#candidate", candidate)
+        page.click("#compare")
+        page.get_by_text("0 → 100 (+100 points) · Coverage 100%").wait_for()
+        assert page.locator("#changes tbody tr").count() == 3
         browser.close()
 
 
