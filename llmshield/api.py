@@ -82,3 +82,20 @@ async def review_trace(request: Request):
 def evidence_schema(kind: Literal["trace", "conversation"]):
     schema = Conversation if kind == "conversation" else Trace
     return schema.model_json_schema()
+
+
+@app.get("/comparisons")
+def comparison(first: str, second: str):
+    from .compare import compare
+    left, right = report(first), report(second)
+    try:
+        return compare(left, right)
+    except ValueError as error:
+        raise HTTPException(409, str(error)) from None
+
+
+@app.get("/assets/{name}")
+def dashboard_asset(name: Literal["dashboard.css", "dashboard.js"]):
+    from fastapi.responses import FileResponse
+    return FileResponse(Path(__file__).with_name(name),
+                        media_type="text/css" if name.endswith(".css") else "text/javascript")

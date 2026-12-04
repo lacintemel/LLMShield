@@ -1,5 +1,5 @@
 # ◈ LLMShield
-Local AI security control assessment • Development preview 0.3.0
+Local AI security control assessment • Development preview 0.4.0
 
 LLMShield evaluates three bounded contracts against paired synthetic controls or a locally installed Ollama model. Each result carries categorical evidence, latency, an OWASP mapping and remediation. Raw model text is discarded after evaluation.
 
@@ -72,3 +72,8 @@ llmshield gate SCAN_ID --min-score 90 --min-coverage 100
 ```
 
 The example contains two failed controls on turn 3. CI gets exit code 0 for an accepted report, 1 for a rejected report and 2 for invalid arguments or unknown IDs. Thresholds default to 100. An unavailable score or a provider error rejects the gate regardless of thresholds. The gate uses the stored score and coverage. The synthetic benchmark only measures bundled fixtures. Validate imports against GET /schemas/conversation or GET /schemas/trace. The existing POST /reviews endpoint and dashboard file picker accept both formats.
+
+## Finding filters and assessment comparison
+Select a run in Recent assessments. Combine the decision and severity filters with a case-insensitive search for a control name, ID or OWASP mapping. The displayed count applies to the filtered list. Metrics and report exports cover the full assessment.
+
+Choose a baseline and candidate from recent model runs, then select Compare. Each row shows the original and candidate decision. A positive change indicates a higher observed score. Both the API and CLI use the same eligibility and scoring logic. GET /comparisons takes first and second scan IDs and returns 404 for missing reports or 409 for incompatible configurations. Imported observations have no matched model fixture population. The dashboard history shows the most recent 50 assessments.
