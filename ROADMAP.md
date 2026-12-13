@@ -16,3 +16,6 @@ Delivered ordered conversation import, two M12 checks, CLI quality gates, downlo
 
 ## 0.4.0 milestone
 Delivered evidence search, severity and verdict filters, a model comparison view and API with shared CLI behavior. The Linux CI definition now exercises dashboard filtering and comparison through Playwright.
+
+## 0.5.0 milestone
+Delivered location-independent SARIF reporting for failed controls with assessment provenance, coverage and outcome counts.
