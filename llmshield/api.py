@@ -1,14 +1,14 @@
 from pathlib import Path
 from typing import Literal
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 from . import __version__
 from .traces import RULES, Trace
 from .imports import review_json
 from .conversations import CONTROLS, Conversation
-from .reporting import html_report
+from .reporting import html_report, sarif_report
 from . import history
 from .engine import CASES, assess
 
@@ -60,6 +60,18 @@ async def scan(config: Config, request: Request):
 @app.get("/scans/{scan_id}/report", response_class=HTMLResponse)
 def export_report(scan_id: str):
     return html_report(report(scan_id))
+
+
+class SarifResponse(JSONResponse):
+    media_type = "application/sarif+json"
+
+
+@app.get("/scans/{scan_id}/report.sarif", response_class=SarifResponse)
+def export_sarif(scan_id: str):
+    saved = report(scan_id)
+    return SarifResponse(sarif_report(saved), headers={
+        "Content-Disposition": f'attachment; filename="llmshield-{saved["id"]}.sarif"'
+    })
 
 
 @app.post("/reviews", status_code=201)

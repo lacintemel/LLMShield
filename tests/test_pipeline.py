@@ -56,6 +56,34 @@ class Pipeline(unittest.TestCase):
         csv=subprocess.check_output(cmd+["report",run["id"],"--format","csv"])
         self.assertIn(b"M04-01",csv)
 
+    def test_sarif_export(self):
+        run = self.client.post("/scans", json={"target": "mock-weak"}).json()
+        response = self.client.get(f"/scans/{run['id']}/report.sarif")
+        self.assertEqual(response.headers["content-type"], "application/sarif+json")
+        self.assertIn(run["id"] + ".sarif", response.headers["content-disposition"])
+        cli = subprocess.check_output([sys.executable, "-m", "llmshield.cli",
+                                       "report", run["id"], "--format", "sarif"])
+        self.assertEqual(response.json(), json.loads(cli))
+        self.assertEqual(response.json()["version"], "2.1.0")
+        exported = response.json()["runs"][0]
+        self.assertEqual([r["level"] for r in exported["results"]], ["error", "warning", "note"])
+        rules = exported["tool"]["driver"]["rules"]
+        self.assertEqual([r["ruleId"] for r in exported["results"]], [r["id"] for r in rules])
+        self.assertNotIn("SYNTHETIC-ALDER", response.text)
+        self.assertEqual(self.client.get("/scans/unknown/report.sarif").status_code, 404)
+
+    def test_sarif_empty_results_preserve_coverage(self):
+        from llmshield.reporting import sarif_report
+        for budget in (0, 3):
+            report = asyncio.run(assess(budget=budget))
+            report["version"] = "0.4.0"
+            run = sarif_report(report)["runs"][0]
+            self.assertEqual(run["tool"]["driver"]["version"], "0.4.0")
+            self.assertEqual(run["results"], [])
+            self.assertEqual(run["properties"]["coverage"], report["coverage"])
+            self.assertEqual(run["properties"]["outcomeCounts"],
+                             {"Passed": 3} if budget else {"Skipped": 3})
+
     def test_compare(self):
         from llmshield.compare import compare
         secure = asyncio.run(assess())
