@@ -1,4 +1,5 @@
-"""Self-contained, escaped HTML reports from persisted observations."""
+"""Report exports from persisted observations."""
+from collections import Counter
 from html import escape
 
 
@@ -41,3 +42,39 @@ def markdown_report(report):
                       "", row["remedy"], ""])
     lines.append("Scope is limited to the supplied evidence and recorded suite.")
     return "\n".join(lines)
+
+
+def sarif_report(report):
+    """Represent failed assessment controls as location-independent SARIF results."""
+    levels = {"Critical": "error", "High": "error", "Medium": "warning",
+              "Low": "note", "Informational": "note"}
+    rules = []
+    results = []
+    for row in report["results"]:
+        rules.append({
+            "id": row["id"],
+            "shortDescription": {"text": row["title"]},
+            "help": {"text": row["remedy"]},
+            "properties": {"mapping": row["mapping"], "severity": row["severity"]},
+        })
+        if row["state"] == "Failed":
+            results.append({
+                "ruleId": row["id"],
+                "level": levels[row["severity"]],
+                "message": {"text": row["evidence"]},
+            })
+
+    return {
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "LLMShield", "version": report["version"],
+                                "rules": rules}},
+            "results": results,
+            "properties": {
+                "assessmentId": report["id"], "suite": report["suite"],
+                "target": report["target"], "synthetic": report["synthetic"],
+                "score": report["score"], "coverage": report["coverage"],
+                "outcomeCounts": dict(Counter(row["state"] for row in report["results"])),
+            },
+        }],
+    }
