@@ -1,5 +1,5 @@
 # Prioritized backlog and acceptance gates
-1. Foundation — install the package and start the API and CLI on Linux. Exercise Ollama through a transport fixture. Live Apple Silicon verification remains necessary.
+1. Foundation — install the package and start the API and CLI on Linux. Apple Silicon package installation, API tests and CLI smoke checks passed. Live Ollama inference on Apple Silicon remains open.
 2. Native evaluation — run secure and weak controls, persist the verdict and export a report. Exercise missing evidence and budget exhaustion.
 3. History — compare only identical versioned suites with identical decisive cases. Add independent labeled datasets before publishing performance claims.
 4. Labs — expand passive review of RAG retrieval traces, agent approvals and MCP configuration. Validate each rule using independent fixtures.
