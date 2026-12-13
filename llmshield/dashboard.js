@@ -40,6 +40,8 @@ function show(run) {
     selected = run;
     el("export").href = "/scans/" + encodeURIComponent(run.id) + "/report";
     el("export").hidden = false;
+    el("sarif").href = el("export").href + ".sarif";
+    el("sarif").hidden = false;
     el("status").textContent = label(run);
     el("metrics").replaceChildren();
     for (const [title, value] of Object.entries({"Observed score": run.score ?? "—",

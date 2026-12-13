@@ -1,4 +1,5 @@
 """Run against a dedicated local instance with a temporary history database."""
+import json
 from playwright.sync_api import sync_playwright
 
 
@@ -13,6 +14,7 @@ def main():
         assert response.value.status == 201
         page.wait_for_function("document.querySelectorAll('article strong').length === 3")
         assert page.locator("article strong").all_text_contents() == ["Failed"] * 3
+        baseline = response.value.json()["id"]
         page.reload()
         page.wait_for_selector("article strong")
         assert page.locator("article strong").all_text_contents() == ["Failed"] * 3
@@ -20,9 +22,13 @@ def main():
         assert page.locator("#count").inner_text() == "1 of 3 controls"
         page.fill("#search", "no-matching-control")
         assert page.locator("#count").inner_text() == "0 of 3 controls"
+        with page.expect_download() as download:
+            page.click("#sarif")
+        exported = json.loads(download.value.path().read_text())["runs"][0]
+        assert exported["properties"]["assessmentId"] == baseline
+        assert len(exported["results"]) == 3
         page.fill("#search", "")
         page.select_option("#severity", "")
-        baseline = response.value.json()["id"]
         page.select_option("#target", "mock-secure")
         with page.expect_response(lambda r: r.url.endswith("/scans") and r.request.method == "POST") as second:
             page.click("#run")

@@ -8,7 +8,7 @@ from .traces import RULES
 from .imports import review_json
 from .conversations import CONTROLS
 from .gate import gate
-from .reporting import html_report, markdown_report
+from .reporting import html_report, markdown_report, sarif_report
 from .benchmark import benchmark
 from .compare import compare
 from . import history
@@ -29,7 +29,7 @@ def main():
     subs.add_parser("modules")
     report = subs.add_parser("report")
     report.add_argument("id")
-    report.add_argument("--format", choices=["json","csv","html","markdown"], default="json")
+    report.add_argument("--format", choices=["json","csv","html","markdown","sarif"], default="json")
     check = subs.add_parser("gate")
     check.add_argument("id")
     check.add_argument("--min-score", type=float, default=100)
@@ -92,6 +92,8 @@ def main():
             writer.writeheader()
             writer.writerows(result["results"])
             return
+        if args.format == "sarif":
+            result = sarif_report(result)
     print(json.dumps(result, indent=2))
 
 
