@@ -38,6 +38,20 @@ def main():
         page.click("#compare")
         page.get_by_text("0 → 100 (+100 points) · Coverage 100%").wait_for()
         assert page.locator("#changes tbody tr").count() == 3
+        for _ in range(49):
+            assert page.request.post("http://127.0.0.1:8000/scans", data={"target": "mock-secure"}).ok
+        page.reload()
+        page.wait_for_selector("#older")
+        assert page.locator("#history button").count() == 50
+        page.click("#compare")
+        page.wait_for_selector("#changes tbody tr")
+        selections = [page.input_value(selector) for selector in ("#baseline", "#candidate")]
+        page.click("#older")
+        page.wait_for_selector("#older", state="hidden")
+        assert page.locator("#history button").count() >= 51
+        assert [page.input_value(selector) for selector in ("#baseline", "#candidate")] == selections
+        assert page.locator("#changes tbody tr").count() == 3
+        page.select_option("#baseline", baseline)
         browser.close()
 
 

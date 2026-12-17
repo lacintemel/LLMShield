@@ -76,7 +76,9 @@ The example contains two failed controls on turn 3. CI gets exit code 0 for an a
 ## Finding filters and assessment comparison
 Select a run in Recent assessments. Combine the decision and severity filters with a case-insensitive search for a control name, ID or OWASP mapping. The displayed count applies to the filtered list. Metrics and report exports cover the full assessment.
 
-Choose a baseline and candidate from recent model runs, then select Compare. Each row shows the original and candidate decision. A positive change indicates a higher observed score. Both the API and CLI use the same eligibility and scoring logic. GET /comparisons takes first and second scan IDs and returns 404 for missing reports or 409 for incompatible configurations. Imported observations have no matched model fixture population. The dashboard history shows the most recent 50 assessments.
+Choose a baseline and candidate from recent model runs, then select Compare. Each row shows the original and candidate decision. A positive change indicates a higher observed score. Both the API and CLI use the same eligibility and scoring logic. GET /comparisons takes first and second scan IDs and returns 404 for missing reports or 409 for incompatible configurations. Imported observations have no matched model fixture population. The dashboard starts with the latest 50 assessments. Select **Load older assessments** to include earlier runs in history and the comparison menus.
+
+Use `llmshield history --before SCAN_ID` or `GET /scans?before=SCAN_ID` with the last ID from the previous page. Each page returns up to 50 assessments, newest first, excluding the supplied ID. The API sends the next cursor in `X-Next-Before` when more records exist. An unknown ID returns HTTP 404 or CLI exit code 2.
 
 ## SARIF export
 

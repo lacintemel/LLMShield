@@ -1,6 +1,6 @@
 from pathlib import Path
 from typing import Literal
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
@@ -38,8 +38,14 @@ def modules():
 
 
 @app.get("/scans")
-def scans():
-    return history.recent()
+def scans(response: Response, before: str | None = None):
+    try:
+        reports, has_more = history.history_page(before)
+    except ValueError as error:
+        raise HTTPException(404, str(error)) from error
+    if has_more:
+        response.headers["X-Next-Before"] = reports[-1]["id"]
+    return reports
 
 
 @app.get("/scans/{scan_id}")
