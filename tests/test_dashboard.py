@@ -53,3 +53,21 @@ class DashboardTests(unittest.TestCase):
         first = self.scan("mock-secure")
         self.assertEqual(self.compare(first, self.scan("mock-weak", 1)).status_code, 409)
         self.assertEqual(self.compare("absent", first).status_code, 404)
+
+    def test_history_pages_are_stable_across_inserts(self):
+        ids = [self.scan("mock-secure") for _ in range(52)]
+        first = self.client.get("/scans")
+        self.assertEqual([r["id"] for r in first.json()], ids[:1:-1])
+        cursor = first.headers["X-Next-Before"]
+        self.assertEqual(cursor, ids[2])
+        self.scan("mock-weak")
+        older = self.client.get("/scans", params={"before": cursor})
+        self.assertEqual([r["id"] for r in older.json()], ids[1::-1])
+        self.assertNotIn("X-Next-Before", older.headers)
+        command = [sys.executable, "-m", "llmshield.cli", "history", "--before"]
+        self.assertEqual(json.loads(subprocess.check_output(command + [cursor])), older.json())
+        self.assertEqual(self.client.get("/scans", params={"before": ids[0]}).json(), [])
+        self.assertEqual(self.client.get("/scans?before=missing").status_code, 404)
+        invalid = subprocess.run(command + ["missing"], capture_output=True, text=True)
+        self.assertEqual(invalid.returncode, 2)
+        self.assertIn("Unknown history cursor", invalid.stderr)

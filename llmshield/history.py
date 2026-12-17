@@ -19,9 +19,25 @@ def save(report):
     return report
 
 
-def recent():
+PAGE_SIZE = 50
+
+
+def history_page(before=None):
+    query = "SELECT report FROM scans"
+    params = []
     with closing(connect()) as db:
-        return [json.loads(row[0]) for row in db.execute("SELECT report FROM scans ORDER BY rowid DESC LIMIT 50")]
+        if before is not None:
+            cursor = db.execute("SELECT rowid FROM scans WHERE id=?", (before,)).fetchone()
+            if cursor is None:
+                raise ValueError("Unknown history cursor.")
+            query += " WHERE rowid < ?"
+            params.append(cursor[0])
+        rows = db.execute(query + " ORDER BY rowid DESC LIMIT ?", (*params, PAGE_SIZE + 1)).fetchall()
+    return [json.loads(row[0]) for row in rows[:PAGE_SIZE]], len(rows) > PAGE_SIZE
+
+
+def recent(before=None):
+    return history_page(before)[0]
 
 
 def get(scan_id):

@@ -25,7 +25,8 @@ def main():
     trace = subs.add_parser("review")
     trace.add_argument("file", type=Path)
     subs.add_parser("benchmark")
-    subs.add_parser("history")
+    listing = subs.add_parser("history")
+    listing.add_argument("--before", metavar="SCAN_ID", help="Show up to 50 assessments older than this scan")
     subs.add_parser("modules")
     report = subs.add_parser("report")
     report.add_argument("id")
@@ -76,7 +77,10 @@ def main():
     elif args.command == "benchmark":
         result = asyncio.run(benchmark())
     elif args.command == "history":
-        result = history.recent()
+        try:
+            result = history.recent(args.before)
+        except ValueError as error:
+            parser.error(str(error))
     else:
         result = history.get(args.id)
         if not result:

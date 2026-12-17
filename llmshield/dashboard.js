@@ -90,14 +90,34 @@ async function compareRuns() {
     }
 }
 
-async function refresh(preferred) {
-    const response = await fetch("/scans");
-    if (!response.ok) throw Error();
-    const runs = await response.json();
+let runs = [];
+let historyEpoch = 0;
+
+async function refresh(preferred, before = null) {
+    const epoch = ++historyEpoch;
+    const older = el("older");
+    older.disabled = true;
+    try {
+        const response = await fetch(before ? "/scans?" + new URLSearchParams({before}) : "/scans");
+        if (!response.ok) throw Error();
+        const page = await response.json();
+        if (epoch !== historyEpoch) return;
+        runs = before ? runs.concat(page) : page;
+        const next = response.headers.get("X-Next-Before");
+        older.hidden = !next;
+        older.onclick = () => refresh(null, next).catch(() => {
+            el("status").textContent = "Could not load older assessments. Try again.";
+        });
+    } finally {
+        if (epoch === historyEpoch) older.disabled = false;
+    }
     el("history").replaceChildren();
     for (const run of runs) add(el("history"), "button", label(run)).onclick = () => show(run);
-    if (runs.length) show(runs.find(run => run.id === preferred) || runs[0]);
-    else el("status").textContent = "No assessments yet.";
+    if (!before) {
+        if (runs.length) show(runs.find(run => run.id === preferred) || runs[0]);
+        else el("status").textContent = "No assessments yet.";
+    }
+    const hadPair = el("baseline").options.length >= 2;
     const models = runs.filter(run => run.target !== "offline-trace");
     for (const id of ["baseline", "candidate"]) {
         const select = el(id);
@@ -108,7 +128,7 @@ async function refresh(preferred) {
     }
     if (models.length > 1 && el("baseline").value === el("candidate").value)
         el("baseline").selectedIndex = el("candidate").selectedIndex === 0 ? 1 : 0;
-    resetComparison();
+    if (!before || !hadPair) resetComparison();
 }
 
 async function submit(button, path, body) {
